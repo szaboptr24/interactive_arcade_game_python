@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>GeoGuess 360 — Street View</title>
+  <style>
+    html,body { height:100%; margin:0; background:#0f172a; font-family:system-ui,Segoe UI,Arial,sans-serif; }
+    #wrap{ display:flex; flex-direction:column; height:100%; }
+    #bar{ background:#111827; color:#e5e7eb; padding:8px 14px; font-weight:700; letter-spacing:.2px; }
+    #msg{ color:#f59e0b; margin-left:8px; font-weight:600; }
+    #pano{ flex:1 1 auto; min-height:420px; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="bar">GeoGuess 360 — Street View <span id="msg"></span></div>
+    <div id="pano"></div>
+  </div>
+
+  <script>
+    const CFG = {"lat": -22.9519, "lng": -43.2105};
+
+    window.initGMaps = function(){
+      const svService = new google.maps.StreetViewService();
+      const panoDiv = document.getElementById('pano');
+      const loc = {lat: CFG.lat, lng: CFG.lng};
+
+      function showPano(panoId){
+        new google.maps.StreetViewPanorama(panoDiv, {
+          pano: panoId,
+          linksControl: true, panControl: true, zoomControl: true,
+          addressControl: false, fullscreenControl: true
+        });
+      }
+
+      svService.getPanorama({ location: loc, radius: 50 }, (data, status) => {
+        if (status === 'OK' && data && data.location){ showPano(data.location.pano); }
+        else {
+          new google.maps.StreetViewPanorama(panoDiv, {
+            position: loc,
+            linksControl: true, panControl: true, zoomControl: true,
+            addressControl: false, fullscreenControl: true
+          });
+          document.getElementById('msg').textContent = '⚠ Showing nearest pano.';
+        }
+      });
+    }
+  </script>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=&callback=initGMaps"></script>
+</body>
+</html>
